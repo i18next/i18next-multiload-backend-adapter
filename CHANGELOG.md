@@ -1,3 +1,7 @@
+### Unreleased
+
+- fix: with a wrapped backend whose `readMulti` returns a value or a promise (`callbackApi: false`, or two parameters), an error thrown by an i18next callback (a `loaded` listener, the callback of `init` or `loadNamespaces`) no longer counts as a failed read. Every namespace of the batch is called back once, then the error is thrown on: from the debounce timer for a value, as an unhandled rejection for a promise (which ends a Node.js process unless you handle `unhandledRejection`), like i18next 27.2.0. A `readMulti` that returns nothing gives each namespace `{}` instead of failing with a TypeError. Thanks [@adityasinghnx](https://github.com/adityasinghnx) ([#20](https://github.com/i18next/i18next-multiload-backend-adapter/pull/20))
+
 ### 2.3.2
 
 - fix: with i18next 26.7.0 or later, `create` gets its options (`isUpdate`). i18next 26.7.0 deprecates guessing the calling convention of a backend from the number of parameters of its methods; the backend now declares it with `callbackApi`, so i18next calls `read` and `create` with a callback (and passes `create` its options), and debug mode no longer logs the deprecation notice. Older i18next versions ignore it.
