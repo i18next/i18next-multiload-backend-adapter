@@ -69,28 +69,33 @@ var Backend = function () {
         namespaces: []
       });
       var resolver = function resolver(err, data) {
-        if (err) return loading.forEach(function (item) {
-          return item.callback(err, data);
-        });
+        var thrown = [];
         loading.forEach(function (item) {
-          var translations = data[item.language] && data[item.language][item.namespace];
-          item.callback(null, translations || {});
+          try {
+            if (err) return item.callback(err, data);
+            var translations = data && data[item.language] && data[item.language][item.namespace];
+            item.callback(null, translations || {});
+          } catch (e) {
+            thrown.push(e);
+          }
         });
+        if (thrown.length) throw thrown[0];
       };
       var fc = this.backend.readMulti.bind(this.backend);
       var callbackApi = callbackApiOf(this.backend);
       if (callbackApi === false || callbackApi === undefined && fc.length === 2) {
+        var r;
         try {
-          var r = fc(toLoad.languages, toLoad.namespaces);
-          if (r && typeof r.then === 'function') {
-            r.then(function (data) {
-              return resolver(null, data);
-            }).catch(resolver);
-          } else {
-            resolver(null, r);
-          }
+          r = fc(toLoad.languages, toLoad.namespaces);
         } catch (err) {
-          resolver(err);
+          return resolver(err);
+        }
+        if (r && typeof r.then === 'function') {
+          r.then(function (data) {
+            return resolver(null, data);
+          }, resolver);
+        } else {
+          resolver(null, r);
         }
         return;
       }
