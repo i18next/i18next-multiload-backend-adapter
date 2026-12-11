@@ -1,4 +1,4 @@
-### Unreleased
+### 2.3.3
 
 - fix: with a wrapped backend whose `readMulti` returns a value or a promise (`callbackApi: false`, or two parameters), an error thrown by an i18next callback (a `loaded` listener, the callback of `init` or `loadNamespaces`) no longer counts as a failed read. Every namespace of the batch is called back once, then the error is thrown on: from the debounce timer for a value, as an unhandled rejection for a promise (which ends a Node.js process unless you handle `unhandledRejection`), like i18next 27.2.0. A `readMulti` that returns nothing gives each namespace `{}` instead of failing with a TypeError. Thanks [@adityasinghnx](https://github.com/adityasinghnx) ([#20](https://github.com/i18next/i18next-multiload-backend-adapter/pull/20))
 
